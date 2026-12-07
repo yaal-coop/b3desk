@@ -568,25 +568,25 @@ msgstr ""
 msgid "%(owner_name)s est le nouveau propriétaire de %(meeting_name)s"
 msgstr ""
 
-#: web/b3desk/endpoints/public.py:95 web/b3desk/endpoints/public.py:143
-#: web/b3desk/endpoints/public.py:162 web/b3desk/endpoints/public.py:187
+#: web/b3desk/endpoints/public.py:95 web/b3desk/endpoints/public.py:151
+#: web/b3desk/endpoints/public.py:170 web/b3desk/endpoints/public.py:195
 msgid "La connexion a échoué, merci de réessayer plus tard."
 msgstr ""
 
-#: web/b3desk/endpoints/public.py:135
+#: web/b3desk/endpoints/public.py:143
 msgid "Votre session de connexion a expiré, merci de réessayer."
 msgstr ""
 
-#: web/b3desk/endpoints/public.py:139 web/b3desk/endpoints/public.py:158
-#: web/b3desk/endpoints/public.py:183
+#: web/b3desk/endpoints/public.py:147 web/b3desk/endpoints/public.py:166
+#: web/b3desk/endpoints/public.py:191
 msgid "La connexion a été annulée."
 msgstr ""
 
-#: web/b3desk/endpoints/public.py:191
+#: web/b3desk/endpoints/public.py:199
 msgid "Vous êtes connecté en tant qu'administrateur."
 msgstr ""
 
-#: web/b3desk/endpoints/public.py:201
+#: web/b3desk/endpoints/public.py:209
 msgid "Vous n'avez pas les droits administrateur."
 msgstr ""
 

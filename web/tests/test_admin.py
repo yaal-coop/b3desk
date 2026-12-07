@@ -22,6 +22,18 @@ def test_admin_can_enter_admin_page(user, client_app, authenticated_admin):
     client_app.get("/admin/home", status=200)
 
 
+def test_admin_url_redirects_to_admin_login_page(client_app):
+    """Test /admin redirects to the admin login page when no admin is logged."""
+    res = client_app.get("/admin", status=302)
+    assert res.location == "/admin/login"
+
+
+def test_admin_url_redirects_to_admin_home_page(client_app, authenticated_admin):
+    """Test /admin redirects to the admin home page when an admin is logged."""
+    res = client_app.get("/admin", status=302)
+    assert res.location == "/admin/home"
+
+
 def test_expired_admin_session_is_not_redirected_to_admin_page(
     client_app, authenticated_admin
 ):

@@ -105,6 +105,14 @@ def login():
     return redirect_to_provider(oauth.default, "public.home")
 
 
+@bp.route("/admin")
+def admin():
+    """Redirect to admin home page if admin logged, otherwise to admin login page."""
+    if admin_logged():
+        return redirect(url_for("admin.home"))
+    return redirect(url_for("public.admin_login"))
+
+
 @bp.route("/admin/login")
 def admin_login():
     """Redirect to the admin identity provider."""
