@@ -131,7 +131,7 @@ services:
 
   canaille:
       hostname: canaille.localhost
-      image: yaalcoop/canaille:0.3.6
+      image: yaalcoop/canaille:0.4.4
       command: ["run", "--bind", "0.0.0.0:8880"]
       ports:
         - 8880:8880
