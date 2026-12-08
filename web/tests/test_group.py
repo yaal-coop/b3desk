@@ -678,8 +678,32 @@ def test_admin_can_add_excluded_user_in_group(
     res = client_app.get("/admin/excluded-users/1", status=200)
     form = res.forms["addUser"]
     form["search"] = user_2.email
-    form.submit()
+    res = form.submit(status=302)
     assert group.excluded_users == [user_2]
+    assert (
+        "success",
+        "berenice@domain.tld a été ajouté à la liste d'exclusion",
+    ) in res.flashes
+
+
+def test_admin_excluding_a_member_removes_them_from_group(
+    client_app, group, user, user_2, authenticated_user, caplog
+):
+    """Test a member added to the exclusion list is immediately removed from the group."""
+    user.admin = True
+    group.members.append(user_2)
+    db.session.commit()
+    res = client_app.get("/admin/excluded-users/1", status=200)
+    form = res.forms["addUser"]
+    form["search"] = user_2.email
+    res = form.submit(status=302)
+    assert group.excluded_users == [user_2]
+    assert group.members == []
+    assert (
+        "success",
+        "berenice@domain.tld a été ajouté à la liste d'exclusion et retiré du groupe",
+    ) in res.flashes
+    assert "berenice@domain.tld member removed from group 1 Group 1" in caplog.text
 
 
 def test_add_excluded_user_in_group_with_form_error(

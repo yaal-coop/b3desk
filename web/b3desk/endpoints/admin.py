@@ -554,6 +554,9 @@ def manage_excluded_users(group: Group):
             flash(_("L'utilisateur est déjà dans la liste"), "error")
         else:
             group.excluded_users.append(user)
+            is_member = user in group.members
+            if is_member:
+                group.members.remove(user)
             db.session.commit()
             current_app.logger.info(
                 "%s a été ajouté à la liste d'exclusion du groupe %s %s",
@@ -561,6 +564,28 @@ def manage_excluded_users(group: Group):
                 group.id,
                 group.name,
             )
+            if is_member:
+                flash(
+                    _(
+                        "%(email)s a été ajouté à la liste d'exclusion et retiré du groupe",
+                        email=user.email,
+                    ),
+                    "success",
+                )
+                current_app.logger.info(
+                    "%s member removed from group %s %s",
+                    user.email,
+                    group.id,
+                    group.name,
+                )
+            else:
+                flash(
+                    _(
+                        "%(email)s a été ajouté à la liste d'exclusion",
+                        email=user.email,
+                    ),
+                    "success",
+                )
         return redirect(url_for("admin.manage_excluded_users", group=group))
 
     if form.is_submitted():

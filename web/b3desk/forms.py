@@ -504,7 +504,7 @@ class UserExclusionForm(B3DeskForm):
             "placeholder": "Saisir l'e-mail de l'utilisateur (ex: nom@exemple.fr)"
         },
         description=_(
-            "Les utilisateurs exclus seront automatiquement retirés du groupe lors de leur prochaine connexion au service",
+            "Les utilisateurs exclus sont immédiatement retirés du groupe et n'y seront plus ajoutés automatiquement",
         ),
         validators=[validators.DataRequired()],
     )

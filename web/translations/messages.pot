@@ -340,8 +340,8 @@ msgstr ""
 
 #: web/b3desk/forms.py:507
 msgid ""
-"Les utilisateurs exclus seront automatiquement retirés du groupe lors de "
-"leur prochaine connexion au service"
+"Les utilisateurs exclus sont immédiatement retirés du groupe et n'y "
+"seront plus ajoutés automatiquement"
 msgstr ""
 
 #: web/b3desk/settings.py:665 web/b3desk/templates/meeting/list.html:5
@@ -380,7 +380,7 @@ msgid "{group_name} a bien été créé(e)"
 msgstr ""
 
 #: web/b3desk/endpoints/admin.py:276 web/b3desk/endpoints/admin.py:454
-#: web/b3desk/endpoints/admin.py:477 web/b3desk/endpoints/admin.py:567
+#: web/b3desk/endpoints/admin.py:477 web/b3desk/endpoints/admin.py:592
 #: web/b3desk/endpoints/meetings.py:154 web/b3desk/endpoints/meetings.py:219
 msgid "Le formulaire contient des erreurs"
 msgstr ""
@@ -440,7 +440,17 @@ msgstr ""
 msgid "L'utilisateur est déjà dans la liste"
 msgstr ""
 
-#: web/b3desk/endpoints/admin.py:585
+#: web/b3desk/endpoints/admin.py:570
+#, python-format
+msgid "%(email)s a été ajouté à la liste d'exclusion et retiré du groupe"
+msgstr ""
+
+#: web/b3desk/endpoints/admin.py:584
+#, python-format
+msgid "%(email)s a été ajouté à la liste d'exclusion"
+msgstr ""
+
+#: web/b3desk/endpoints/admin.py:610
 msgid "L'utilisateur n'est pas dans la liste"
 msgstr ""
 
