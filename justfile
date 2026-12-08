@@ -65,3 +65,28 @@ diff-cover:
     git fetch https://github.com/numerique-gouv/b3desk.git main
     uv run pytest -nauto --cov --cov-report=xml
     uv run diff-cover coverage.xml --compare-branch=FETCH_HEAD --fail-under=100
+
+# Create the Canaille admin account, admin group and B3Desk OIDC client
+[group('dev')]
+canaille-init:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    docker compose up -d canaille
+    canaille() { docker compose exec -T canaille canaille "$@"; }
+    canaille install
+    if canaille get user --user-name admin | grep '"user_name"' >/dev/null; then
+        echo "Canaille already initialized"
+        exit 0
+    fi
+    canaille create user --user-name admin --password admin \
+        --emails admin@mydomain.example --given-name George \
+        --family-name Abitbol --formatted-name "George Abitbol"
+    canaille create group --display-name admin --members admin
+    canaille create client --client-id b3desk --client-secret b3desk \
+        --client-name b3desk --client-uri http://b3desk.localhost:5000 \
+        --contacts admin@mydomain.example \
+        --redirect-uris http://b3desk.localhost:5000/oidc_callback \
+        --post-logout-redirect-uris http://b3desk.localhost:5000/logout \
+        --grant-types authorization_code --response-types code \
+        --scope openid --scope profile --scope email --scope groups \
+        --token-endpoint-auth-method client_secret_post

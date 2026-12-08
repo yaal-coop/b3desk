@@ -62,35 +62,10 @@ Le service `canaille` est déjà configuré pour envoyer ses mails à mailpit, p
 
 Les administrateurs se connectent via le service `canaille`, distinct de keycloak.
 Il faut y créer un compte, le groupe d'administration et le client OIDC de B3Desk.
-Les valeurs de `--client-id` et `--client-secret` doivent correspondre à `OIDC_ADMIN_CLIENT_ID` et `OIDC_ADMIN_CLIENT_SECRET` dans `web.env` :
+La recette suivante les crée, avec le compte `admin` / `admin` et le client `b3desk` / `b3desk` attendus par `web.env.example`. Elle ne fait rien si le compte existe déjà ; pour repartir de zéro, supprimer `data/` :
 
 ```bash
-docker compose up -d canaille
-
-docker compose exec canaille canaille create user \
-    --user-name admin \
-    --password admin \
-    --emails admin@mydomain.example \
-    --given-name George \
-    --family-name Abitbol \
-    --formatted-name "George Abitbol"
-
-docker compose exec canaille canaille create group \
-    --display-name admin \
-    --members admin
-
-docker compose exec canaille canaille create client \
-    --client-id b3desk \
-    --client-secret b3desk \
-    --client-name "b3desk" \
-    --client-uri http://b3desk.localhost:5000 \
-    --contacts admin@mydomain.example \
-    --redirect-uris http://b3desk.localhost:5000/oidc_callback \
-    --post-logout-redirect-uris http://b3desk.localhost:5000/logout \
-    --grant-types authorization_code \
-    --response-types code \
-    --scope openid --scope profile --scope email --scope groups \
-    --token-endpoint-auth-method client_secret_post
+just canaille-init
 ```
 
 Les données de Canaille sont stockées dans `data/`, qui ne doit pas être commité.
