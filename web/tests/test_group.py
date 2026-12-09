@@ -303,7 +303,10 @@ def test_admin_can_add_multiple_users_at_once_in_a_group(
     res = client_app.post(
         "/admin/add-group-members/1", {"user_ids": [1, 2, 3]}, status=302
     )
-    assert ("success", "3 membres ajoutés au groupe") in res.flashes
+    assert (
+        "success",
+        "3 membres ajoutés au groupe et à la liste d'inclusion",
+    ) in res.flashes
     assert "alice@domain.tld became member of group 1 Group 1" in caplog.text
     assert "berenice@domain.tld became member of group 1 Group 1" in caplog.text
     assert "charlie@domain.tld became member of group 1 Group 1" in caplog.text
@@ -335,7 +338,10 @@ def test_admin_adds_allowed_users_and_is_warned_about_excluded_ones(
     res = client_app.post(
         "/admin/add-group-members/1", {"user_ids": [2, 3]}, status=302
     )
-    assert ("success", "1 membre ajouté au groupe") in res.flashes
+    assert (
+        "success",
+        "1 membre ajouté au groupe et à la liste d'inclusion",
+    ) in res.flashes
     assert (
         "warning",
         "berenice@domain.tld est sur la liste d'exclusion du groupe et n'a pas été ajouté",
@@ -419,7 +425,10 @@ def test_admin_can_add_multiple_users_filtered_with_search(
     res = client_app.post(
         "/admin/add-group-members/1", {"search": "ber", "select_all": "1"}, status=302
     )
-    assert ("success", "1 membre ajouté au groupe") in res.flashes
+    assert (
+        "success",
+        "1 membre ajouté au groupe et à la liste d'inclusion",
+    ) in res.flashes
     assert [member.email for member in group.members] == ["berenice@domain.tld"]
     assert "berenice@domain.tld became member of group 1 Group 1" in caplog.text
 
