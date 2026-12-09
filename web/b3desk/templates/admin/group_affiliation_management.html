@@ -30,8 +30,11 @@
         </div>
     </nav>
 
-    {% call form_tag(academy_form, id="addAcademy", action=url_for("admin.affiliation_management", group=group), method="post") %}
-        {{ academy_form.academy() }}
+    <h4>{{ academy_form.academy.label.text }}</h4>
+    <p class="fr-hint-text" id="academy-desc">{{ academy_form.academy.description }}</p>
+    {% call form_tag(academy_form, class="fr-select-group", id="addAcademy", action=url_for("admin.affiliation_management", group=group), method="post") %}
+        {{ academy_form.academy.label(class_="fr-label fr-sr-only") }}
+        {{ academy_form.academy.widget(academy_form.academy, class_="fr-select", aria_describedby="academy-desc", data_autosubmit=True) }}
     {% endcall %}
     {% if not group.academic_codes %}
         <p>{% trans %}Aucune académie sélectionnée{% endtrans %}</p>
