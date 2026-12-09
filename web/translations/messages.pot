@@ -261,7 +261,7 @@ msgid "Ajout d'utilisateur"
 msgstr ""
 
 #: web/b3desk/forms.py:358 web/b3desk/templates/admin/add_group_members.html:26
-#: web/b3desk/templates/admin/group_members.html:15
+#: web/b3desk/templates/admin/group_members.html:16
 #: web/b3desk/templates/admin/users.html:12
 msgid "Rechercher un utilisateur"
 msgstr ""
@@ -1469,11 +1469,10 @@ msgstr ""
 msgid "Gérer les membres de"
 msgstr ""
 
-#: web/b3desk/templates/admin/group_members.html:18
+#: web/b3desk/templates/admin/group_members.html:13
 msgid ""
-"Certains membres n'apparaissent peut-être pas : l'affiliation par "
-"académie ou domaine sera traitée à la prochaine connexion de chaque "
-"utilisateur."
+"L'affiliation par académie ou domaine sera traitée à la prochaine "
+"connexion de chaque utilisateur."
 msgstr ""
 
 #: web/b3desk/templates/admin/group_members.html:22

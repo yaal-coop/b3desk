@@ -10,12 +10,12 @@
     {'href': url_for('admin.manage_group_members', group=group), 'label': _('Gérer les membres de') ~ ' ' ~ group.name},
     ]) }}
     <h5 class="fr-h2">{% trans group_name=group.name %}Gérer les membres de {{ group_name }}{% endtrans %}</h5>
+    <p class="fr-table__detail">{% trans %}L'affiliation par académie ou domaine sera traitée à la prochaine connexion de chaque utilisateur.{% endtrans %}</p>
     {% call form_tag(form, class="fr-search-bar", id="userSearchForm", name="search_user", role="search", action=url_for("admin.manage_group_members", group=group), method="get") %}
         {{ form.search() }}
         {{ form.find(class_="fr-btn", title=_("Rechercher un utilisateur")) }}
     {% endcall %}
     <br>
-    <p class="fr-table__detail">{% trans %}Certains membres n'apparaissent peut-être pas : l'affiliation par académie ou domaine sera traitée à la prochaine connexion de chaque utilisateur.{% endtrans %}</p>
     {% set users = members_page.items %}
     {% if not users %}
         {% if data %}
