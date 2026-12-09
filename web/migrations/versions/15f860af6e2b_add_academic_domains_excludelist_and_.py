@@ -1,4 +1,4 @@
-"""add academic codes, mail_domains excludelist and user metadata.
+"""add academic codes, mail_domains excludelist, includelist and user metadata.
 
 Revision ID: 15f860af6e2b
 Revises: a3203f74e042
@@ -31,6 +31,20 @@ def upgrade():
         ),
         sa.PrimaryKeyConstraint("user_id", "group_id"),
     )
+    op.create_table(
+        "includelist",
+        sa.Column("user_id", sa.Integer(), nullable=False),
+        sa.Column("group_id", sa.Integer(), nullable=False),
+        sa.ForeignKeyConstraint(
+            ["group_id"],
+            ["group.id"],
+        ),
+        sa.ForeignKeyConstraint(
+            ["user_id"],
+            ["user.id"],
+        ),
+        sa.PrimaryKeyConstraint("user_id", "group_id"),
+    )
     with op.batch_alter_table("group", schema=None) as batch_op:
         batch_op.add_column(
             sa.Column("academic_codes", sa.JSON(), nullable=False, server_default="[]")
@@ -51,4 +65,5 @@ def downgrade():
         batch_op.drop_column("academic_codes")
         batch_op.drop_column("mail_domains")
 
+    op.drop_table("includelist")
     op.drop_table("excludelist")

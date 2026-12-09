@@ -344,6 +344,52 @@ def test_admin_adds_allowed_users_and_is_warned_about_excluded_ones(
     assert "charlie@domain.tld became member of group 1 Group 1" in caplog.text
 
 
+def test_admin_adding_member_adds_them_to_include_list(
+    cli_runner, client_app, user, user_2, group, authenticated_user
+):
+    """Test a manually added member is also added to the group's include list."""
+    cli_runner.invoke(bp.cli, ["user-to-admin", "alice@domain.tld"])
+    client_app.post("/admin/add-group-members/1", {"user_ids": [2]}, status=302)
+    assert group.members == [user_2]
+    assert group.included_users == [user_2]
+
+
+def test_admin_removing_member_removes_them_from_include_list(
+    cli_runner, client_app, user, user_2, group, authenticated_user
+):
+    """Test a manually removed member is removed from the include list and not excluded when matching no rule."""
+    cli_runner.invoke(bp.cli, ["user-to-admin", "alice@domain.tld"])
+    group.members.append(user_2)
+    group.included_users.append(user_2)
+    db.session.commit()
+    res = client_app.post("/admin/manage-group-members/1/2", status=302)
+    assert ("success", "L'utilisateur a été retiré du groupe") in res.flashes
+    assert group.members == []
+    assert group.included_users == []
+    assert group.excluded_users == []
+
+
+def test_admin_removing_member_matching_a_rule_excludes_them(
+    cli_runner, client_app, user, user_2, group, authenticated_user, caplog
+):
+    """Test a manually removed member matching a group rule is added to the exclusion list."""
+    cli_runner.invoke(bp.cli, ["user-to-admin", "alice@domain.tld"])
+    group.mail_domains.append("domain.tld")
+    group.members.append(user_2)
+    db.session.commit()
+    res = client_app.post("/admin/manage-group-members/1/2", status=302)
+    assert (
+        "success",
+        "L'utilisateur a été retiré du groupe et ajouté à la liste d'exclusion",
+    ) in res.flashes
+    assert group.members == []
+    assert group.excluded_users == [user_2]
+    assert (
+        "berenice@domain.tld a été ajouté à la liste d'exclusion du groupe 1 Group 1"
+        in caplog.text
+    )
+
+
 def test_message_displayed_if_admin_did_not_selected_at_least_one_user(
     cli_runner, client_app, user, group, authenticated_user, caplog
 ):
@@ -503,6 +549,26 @@ def test_automatic_removing_from_group_if_not_in_academic_list(user_2, group):
     db.session.commit()
     user_2.automatic_group_affiliation()
     assert not group.members
+
+
+def test_automatic_affiliation_keeps_included_user_without_matching_rule(user_2, group):
+    """Test an included user becomes and stays member even without matching rule."""
+    group.included_users.append(user_2)
+    db.session.commit()
+    user_2.automatic_group_affiliation()
+    assert group.members == [user_2]
+    user_2.automatic_group_affiliation()
+    assert group.members == [user_2]
+
+
+def test_automatic_affiliation_removes_included_user_if_excluded(user_2, group):
+    """Test exclusion takes precedence over inclusion."""
+    group.members.append(user_2)
+    group.included_users.append(user_2)
+    group.excluded_users.append(user_2)
+    db.session.commit()
+    user_2.automatic_group_affiliation()
+    assert group.members == []
 
 
 def test_automatic_affiliation_with_mail_domain(user_2, group):
@@ -706,6 +772,26 @@ def test_admin_excluding_a_member_removes_them_from_group(
     assert "berenice@domain.tld member removed from group 1 Group 1" in caplog.text
 
 
+def test_admin_is_warned_when_excluding_an_included_user(
+    client_app, group, user, user_2, authenticated_user
+):
+    """Test admin is warned when the excluded user is on the include list."""
+    user.admin = True
+    group.members.append(user_2)
+    group.included_users.append(user_2)
+    db.session.commit()
+    res = client_app.get("/admin/excluded-users/1", status=200)
+    form = res.forms["addUser"]
+    form["search"] = user_2.email
+    res = form.submit(status=302)
+    assert group.excluded_users == [user_2]
+    assert group.included_users == [user_2]
+    assert (
+        "warning",
+        "berenice@domain.tld est aussi dans la liste d'inclusion du groupe",
+    ) in res.flashes
+
+
 def test_add_excluded_user_in_group_with_form_error(
     client_app, group, user, user_2, authenticated_user
 ):
@@ -768,12 +854,148 @@ def test_admin_cannot_exclude_unknown_user(client_app, group, user, authenticate
     assert group.excluded_users == []
 
 
+def test_group_infos_links_to_included_users_page(
+    client_app, group, user, authenticated_user
+):
+    """Test group infos page displays the inclusion management button."""
+    user.admin = True
+    db.session.commit()
+    res = client_app.get("/admin/group/1", status=200)
+    res = res.click(href="/admin/included-users/1")
+    assert res.template == "admin/group_included_users.html"
+
+
+def test_admin_can_add_included_user_in_group(
+    client_app, group, user, user_2, authenticated_user, caplog
+):
+    """Test an included user is immediately added to the group."""
+    user.admin = True
+    db.session.commit()
+    res = client_app.get("/admin/included-users/1", status=200)
+    form = res.forms["addUser"]
+    form["search"] = user_2.email
+    res = form.submit(status=302)
+    assert group.included_users == [user_2]
+    assert group.members == [user_2]
+    assert (
+        "success",
+        "berenice@domain.tld a été ajouté à la liste d'inclusion",
+    ) in res.flashes
+    assert "berenice@domain.tld became member of group 1 Group 1" in caplog.text
+
+
+def test_admin_cannot_include_excluded_user(
+    client_app, group, user, user_2, authenticated_user
+):
+    """Test admin cannot include a user who is on the exclusion list."""
+    user.admin = True
+    group.excluded_users.append(user_2)
+    db.session.commit()
+    res = client_app.get("/admin/included-users/1", status=200)
+    form = res.forms["addUser"]
+    form["search"] = user_2.email
+    res = form.submit(status=302)
+    assert (
+        "error",
+        "berenice@domain.tld est dans la liste d'exclusion du groupe, retirez-le de cette liste avant de l'inclure",
+    ) in res.flashes
+    assert group.included_users == []
+    assert group.members == []
+
+
+def test_admin_cannot_include_user_already_included(
+    client_app, group, user, user_2, authenticated_user
+):
+    """Test admin cannot include a user already included."""
+    user.admin = True
+    group.included_users.append(user_2)
+    db.session.commit()
+    res = client_app.get("/admin/included-users/1", status=200)
+    form = res.forms["addUser"]
+    form["search"] = user_2.email
+    res = form.submit(status=302)
+    assert ("error", "L'utilisateur est déjà dans la liste") in res.flashes
+
+
+def test_admin_cannot_include_unknown_user(client_app, group, user, authenticated_user):
+    """Test admin is warned when the included e-mail matches no user."""
+    user.admin = True
+    db.session.commit()
+    res = client_app.get("/admin/included-users/1", status=200)
+    form = res.forms["addUser"]
+    form["search"] = "unknown@domain.tld"
+    res = form.submit(status=302)
+    assert ("error", "L'utilisateur recherché n'existe pas") in res.flashes
+    assert group.included_users == []
+
+
+def test_add_included_user_in_group_with_form_error(
+    client_app, group, user, authenticated_user
+):
+    """Test inclusion form displays error message."""
+    user.admin = True
+    db.session.commit()
+    res = client_app.get("/admin/included-users/1", status=200)
+    form = res.forms["addUser"]
+    form["search"] = ""
+    res = form.submit()
+    assert ("error", "Le formulaire contient des erreurs") in res.flashes
+
+
+def test_admin_remove_included_user_removes_them_from_group(
+    client_app, group, user, user_2, authenticated_user, caplog
+):
+    """Test removing an included user matching no rule also removes them from the group."""
+    user.admin = True
+    group.members.append(user_2)
+    group.included_users.append(user_2)
+    db.session.commit()
+    res = client_app.get("/admin/included-users/1", status=200)
+    res = form_with_action(res, "/admin/included-users/1/2").submit(status=302)
+    assert group.included_users == []
+    assert group.members == []
+    assert (
+        "success",
+        "berenice@domain.tld a été retiré de la liste d'inclusion et du groupe",
+    ) in res.flashes
+    assert "berenice@domain.tld member removed from group 1 Group 1" in caplog.text
+
+
+def test_admin_remove_included_user_matching_a_rule_keeps_them_in_group(
+    client_app, group, user, user_2, authenticated_user
+):
+    """Test removing an included user matching a group rule keeps them in the group."""
+    user.admin = True
+    group.mail_domains.append("domain.tld")
+    group.members.append(user_2)
+    group.included_users.append(user_2)
+    db.session.commit()
+    res = client_app.post("/admin/included-users/1/2", status=302)
+    assert group.included_users == []
+    assert group.members == [user_2]
+    assert (
+        "success",
+        "berenice@domain.tld a été retiré de la liste d'inclusion",
+    ) in res.flashes
+
+
+def test_admin_cannot_remove_not_included_user_from_included_users_list(
+    client_app, group, user, user_2, authenticated_user
+):
+    """Test admin cannot remove a user who is not on the inclusion list."""
+    user.admin = True
+    db.session.commit()
+    res = client_app.post("/admin/included-users/1/2", status=302)
+    assert ("error", "L'utilisateur n'est pas dans la liste") in res.flashes
+
+
 @pytest.mark.parametrize(
     "url",
     [
         "/admin/remove-academy/1",
         "/admin/remove-mail-domain/1",
         "/admin/excluded-users/1/2",
+        "/admin/included-users/1/2",
     ],
 )
 def test_removal_routes_refuse_get_requests(

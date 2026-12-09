@@ -331,8 +331,6 @@ def test_admin_can_remove_member_from_group(
     """Test admin can remove member from group."""
     cli_runner.invoke(bp.cli, ["user-to-admin", "alice@domain.tld"])
     res = client_app.post("/admin/add-group-members/1", {"user_ids": [1]}, status=302)
-    group.academic_codes.append("001")
-    db.session.commit()
     res = client_app.get("/admin/manage-group-members/1")
     res = form_with_action(res, "/admin/manage-group-members/1/1").submit(status=302)
     assert ("success", "L'utilisateur a été retiré du groupe") in res.flashes

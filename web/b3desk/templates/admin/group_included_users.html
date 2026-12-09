@@ -1,0 +1,55 @@
+{% extends 'layout.html' %}
+{% from 'forms.html' import form_tag %}
+
+{% block main %}
+    <nav role="navigation" class="fr-breadcrumb" aria-label="vous êtes ici :">
+        <button class="fr-breadcrumb__button" aria-expanded="false" aria-controls="breadcrumb-1"></button>
+        <div class="fr-collapse" id="breadcrumb-1">
+            <ol class="fr-breadcrumb__list">
+                <li>
+                    <a class="fr-breadcrumb__link" href="{{ url_for('admin.home') }}">{% trans %}Menu Admin{% endtrans %}</a>
+                </li>
+                <li>
+                    <a class="fr-breadcrumb__link" href="{{ url_for('admin.manage_groups') }}">{% trans %}Groupes{% endtrans %}</a>
+                </li>
+                {% if group is none %}
+                    <li>
+                        <a class="fr-breadcrumb__link" href="{{ url_for('admin.create_group') }}">{% trans %}Créer groupe{% endtrans %}</a>
+                    </li>
+                {% else %}
+                    <li>
+                        <a class="fr-breadcrumb__link" href="{{ url_for('admin.group_infos', group=group) }}">{{ group.name }}</a>
+                    </li>
+                    <li>
+                        <a class="fr-breadcrumb__link" href="{{ url_for('admin.manage_included_users', group=group) }}">
+                            {% trans %}Gérer la liste d'inclusion de{% endtrans %} {{ group.name }}
+                        </a>
+                    </li>
+                {% endif %}
+            </ol>
+        </div>
+    </nav>
+    <h4>{{ form.search.label.text }}</h4>
+    <p class="fr-hint-text">{{ form.search.description }}</p>
+    {% call form_tag(form, class="fr-search-bar", id="addUser", role="search", action=url_for("admin.manage_included_users", group=group), method="post") %}
+        {{ form.search() }}
+        {{ form.include(class_="fr-btn", title=_("Inclure l'utilisateur dans le groupe")) }}
+    {% endcall %}
+    {% set users = included_users_page.items %}
+    {% if not users %}
+        <p>{% trans %}Aucun utilisateur inclus{% endtrans %}</p>
+    {% else %}
+        <p class="fr-table__detail">
+            {% trans trimmed count=included_users_page.total %}
+                {{ count }} utilisateur inclus
+                {% pluralize %}
+                {{ count }} utilisateurs inclus
+            {% endtrans %}
+        </p>
+        {% set page_obj = included_users_page %}
+        {% set page_endpoint = 'admin.manage_included_users' %}
+        {% set remove_user_endpoint = 'admin.remove_included_users' %}
+        {% include 'admin/user_table.html' %}
+        {% include 'admin/paging.html' %}
+    {% endif %}
+{% endblock %}

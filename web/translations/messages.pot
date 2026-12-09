@@ -344,6 +344,16 @@ msgid ""
 "seront plus ajoutés automatiquement"
 msgstr ""
 
+#: web/b3desk/forms.py:519
+msgid "Liste d'inclusion"
+msgstr ""
+
+#: web/b3desk/forms.py:524
+msgid ""
+"Les utilisateurs inclus sont immédiatement ajoutés au groupe et n'en "
+"seront pas retirés automatiquement"
+msgstr ""
+
 #: web/b3desk/settings.py:665 web/b3desk/templates/meeting/list.html:5
 msgid "Mes salles de réunion"
 msgstr ""
@@ -370,46 +380,51 @@ msgid ""
 "envoyez-lui l'un de ces liens :"
 msgstr ""
 
-#: web/b3desk/endpoints/admin.py:216
+#: web/b3desk/endpoints/admin.py:222
 msgid "Ce nom est déjà utilisé."
 msgstr ""
 
-#: web/b3desk/endpoints/admin.py:231
+#: web/b3desk/endpoints/admin.py:237
 #, python-brace-format
 msgid "{group_name} a bien été créé(e)"
 msgstr ""
 
-#: web/b3desk/endpoints/admin.py:276 web/b3desk/endpoints/admin.py:454
-#: web/b3desk/endpoints/admin.py:477 web/b3desk/endpoints/admin.py:592
-#: web/b3desk/endpoints/meetings.py:154 web/b3desk/endpoints/meetings.py:219
+#: web/b3desk/endpoints/admin.py:282 web/b3desk/endpoints/admin.py:484
+#: web/b3desk/endpoints/admin.py:507 web/b3desk/endpoints/admin.py:630
+#: web/b3desk/endpoints/admin.py:709 web/b3desk/endpoints/meetings.py:154
+#: web/b3desk/endpoints/meetings.py:219
 msgid "Le formulaire contient des erreurs"
 msgstr ""
 
-#: web/b3desk/endpoints/admin.py:299
+#: web/b3desk/endpoints/admin.py:305
 #, python-format
 msgid "%(group_name)s modifications prises en compte"
 msgstr ""
 
-#: web/b3desk/endpoints/admin.py:331
+#: web/b3desk/endpoints/admin.py:337
 msgid "L'utilisateur ne fait pas partie du groupe"
 msgstr ""
 
-#: web/b3desk/endpoints/admin.py:335
+#: web/b3desk/endpoints/admin.py:358
+msgid "L'utilisateur a été retiré du groupe et ajouté à la liste d'exclusion"
+msgstr ""
+
+#: web/b3desk/endpoints/admin.py:369
 msgid "L'utilisateur a été retiré du groupe"
 msgstr ""
 
-#: web/b3desk/endpoints/admin.py:362
+#: web/b3desk/endpoints/admin.py:390
 msgid "Le groupe a été supprimé"
 msgstr ""
 
-#: web/b3desk/endpoints/admin.py:383
+#: web/b3desk/endpoints/admin.py:413
 #, python-format
 msgid "%(num)s membre ajouté au groupe"
 msgid_plural "%(num)s membres ajoutés au groupe"
 msgstr[0] ""
 msgstr[1] ""
 
-#: web/b3desk/endpoints/admin.py:392
+#: web/b3desk/endpoints/admin.py:422
 #, python-format
 msgid "%(emails)s est sur la liste d'exclusion du groupe et n'a pas été ajouté"
 msgid_plural ""
@@ -418,40 +433,68 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: web/b3desk/endpoints/admin.py:423
+#: web/b3desk/endpoints/admin.py:453
 msgid "Vous n'avez pas sélectionné d'utilisateur"
 msgstr ""
 
-#: web/b3desk/endpoints/admin.py:460
+#: web/b3desk/endpoints/admin.py:490
 #, python-brace-format
 msgid "{new_academy} est déjà dans la liste du groupe {group_name}"
 msgstr ""
 
-#: web/b3desk/endpoints/admin.py:483
+#: web/b3desk/endpoints/admin.py:513
 #, python-brace-format
 msgid "{new_mail_domain} est déjà dans la liste du groupe {group_name}"
 msgstr ""
 
-#: web/b3desk/endpoints/admin.py:552 web/b3desk/endpoints/meetings.py:414
+#: web/b3desk/endpoints/admin.py:582 web/b3desk/endpoints/admin.py:669
+#: web/b3desk/endpoints/meetings.py:414
 msgid "L'utilisateur recherché n'existe pas"
 msgstr ""
 
-#: web/b3desk/endpoints/admin.py:554
+#: web/b3desk/endpoints/admin.py:584 web/b3desk/endpoints/admin.py:671
 msgid "L'utilisateur est déjà dans la liste"
 msgstr ""
 
-#: web/b3desk/endpoints/admin.py:570
+#: web/b3desk/endpoints/admin.py:600
 #, python-format
 msgid "%(email)s a été ajouté à la liste d'exclusion et retiré du groupe"
 msgstr ""
 
-#: web/b3desk/endpoints/admin.py:584
+#: web/b3desk/endpoints/admin.py:614
 #, python-format
 msgid "%(email)s a été ajouté à la liste d'exclusion"
 msgstr ""
 
-#: web/b3desk/endpoints/admin.py:610
+#: web/b3desk/endpoints/admin.py:622
+#, python-format
+msgid "%(email)s est aussi dans la liste d'inclusion du groupe"
+msgstr ""
+
+#: web/b3desk/endpoints/admin.py:647 web/b3desk/endpoints/admin.py:726
 msgid "L'utilisateur n'est pas dans la liste"
+msgstr ""
+
+#: web/b3desk/endpoints/admin.py:675
+#, python-format
+msgid ""
+"%(email)s est dans la liste d'exclusion du groupe, retirez-le de cette "
+"liste avant de l'inclure"
+msgstr ""
+
+#: web/b3desk/endpoints/admin.py:701
+#, python-format
+msgid "%(email)s a été ajouté à la liste d'inclusion"
+msgstr ""
+
+#: web/b3desk/endpoints/admin.py:751
+#, python-format
+msgid "%(email)s a été retiré de la liste d'inclusion et du groupe"
+msgstr ""
+
+#: web/b3desk/endpoints/admin.py:758
+#, python-format
+msgid "%(email)s a été retiré de la liste d'inclusion"
 msgstr ""
 
 #: web/b3desk/endpoints/join.py:68 web/b3desk/endpoints/join.py:82
@@ -1063,6 +1106,7 @@ msgstr ""
 #: web/b3desk/templates/admin/group_affiliation_management.html:10
 #: web/b3desk/templates/admin/group_excluded_users.html:10
 #: web/b3desk/templates/admin/group_form.html:7
+#: web/b3desk/templates/admin/group_included_users.html:10
 #: web/b3desk/templates/admin/group_infos.html:6
 #: web/b3desk/templates/admin/group_members.html:7
 #: web/b3desk/templates/admin/groups.html:7
@@ -1083,6 +1127,7 @@ msgstr ""
 #: web/b3desk/templates/admin/group_affiliation_management.html:13
 #: web/b3desk/templates/admin/group_excluded_users.html:13
 #: web/b3desk/templates/admin/group_form.html:8
+#: web/b3desk/templates/admin/group_included_users.html:13
 #: web/b3desk/templates/admin/group_infos.html:7
 #: web/b3desk/templates/admin/group_members.html:8
 #: web/b3desk/templates/admin/groups.html:8
@@ -1210,6 +1255,7 @@ msgstr ""
 #: web/b3desk/templates/admin/group_affiliation_management.html:17
 #: web/b3desk/templates/admin/group_excluded_users.html:17
 #: web/b3desk/templates/admin/group_form.html:11
+#: web/b3desk/templates/admin/group_included_users.html:17
 msgid "Créer groupe"
 msgstr ""
 
@@ -1302,6 +1348,25 @@ msgstr ""
 msgid "Enregistrement impossible car certains champs sont mal renseignés."
 msgstr ""
 
+#: web/b3desk/templates/admin/group_included_users.html:25
+msgid "Gérer la liste d'inclusion de"
+msgstr ""
+
+#: web/b3desk/templates/admin/group_included_users.html:36
+msgid "Inclure l'utilisateur dans le groupe"
+msgstr ""
+
+#: web/b3desk/templates/admin/group_included_users.html:40
+msgid "Aucun utilisateur inclus"
+msgstr ""
+
+#: web/b3desk/templates/admin/group_included_users.html:43
+#, python-format
+msgid "%(count)s utilisateur inclus"
+msgid_plural "%(count)s utilisateurs inclus"
+msgstr[0] ""
+msgstr[1] ""
+
 #: web/b3desk/templates/admin/group_infos.html:13
 #: web/b3desk/templates/admin/group_table.html:25
 #, python-format
@@ -1389,6 +1454,15 @@ msgstr ""
 
 #: web/b3desk/templates/admin/group_infos.html:162
 msgid "Gérer l'exclusion d'utilisateurs"
+msgstr ""
+
+#: web/b3desk/templates/admin/group_infos.html:166
+#, python-format
+msgid "Gérer l'inclusion d'utilisateurs de %(group_name)s"
+msgstr ""
+
+#: web/b3desk/templates/admin/group_infos.html:167
+msgid "Gérer l'inclusion d'utilisateurs"
 msgstr ""
 
 #: web/b3desk/templates/admin/group_members.html:10

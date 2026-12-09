@@ -21,6 +21,7 @@ from b3desk.forms import MeetingSearchForm
 from b3desk.forms import RemoveAcademyForm
 from b3desk.forms import RemoveMailDomainForm
 from b3desk.forms import UserExclusionForm
+from b3desk.forms import UserInclusionForm
 from b3desk.forms import UserSearchForm
 from b3desk.models import db
 from b3desk.models.groups import Group
@@ -125,6 +126,11 @@ def get_users_by_ids(user_ids):
 
 def get_excluded_users_paginate(group, per_page):
     members = group.get_all_exclude_users
+    return db.paginate(members, per_page=per_page)
+
+
+def get_included_users_paginate(group, per_page):
+    members = group.get_all_include_users
     return db.paginate(members, per_page=per_page)
 
 
@@ -331,14 +337,36 @@ def remove_member(group: Group, member: User):
         flash(_("L'utilisateur ne fait pas partie du groupe"), "error")
     else:
         group.members.remove(member)
+        if member in group.included_users:
+            group.included_users.remove(member)
+        member_to_exclude = (
+            member.matches_group_affiliation_rules(group)
+            and member not in group.excluded_users
+        )
+        if member_to_exclude:
+            group.excluded_users.append(member)
         db.session.commit()
-        flash(_("L'utilisateur a été retiré du groupe"), "success")
         current_app.logger.info(
             "%s member removed from group %s %s",
             member.email,
             group.id,
             group.name,
         )
+        if member_to_exclude:
+            flash(
+                _(
+                    "L'utilisateur a été retiré du groupe et ajouté à la liste d'exclusion"
+                ),
+                "success",
+            )
+            current_app.logger.info(
+                "%s a été ajouté à la liste d'exclusion du groupe %s %s",
+                member.email,
+                group.id,
+                group.name,
+            )
+        else:
+            flash(_("L'utilisateur a été retiré du groupe"), "success")
     return redirect(url_for("admin.manage_group_members", group=group, search=data))
 
 
@@ -372,6 +400,8 @@ def add_users_in_group(users, group):
             excluded_users.append(user)
         elif user not in group.members:
             group.members.append(user)
+            if user not in group.included_users:
+                group.included_users.append(user)
             added_users.append(user)
     db.session.commit()
     for user in added_users:
@@ -586,6 +616,14 @@ def manage_excluded_users(group: Group):
                     ),
                     "success",
                 )
+            if user in group.included_users:
+                flash(
+                    _(
+                        "%(email)s est aussi dans la liste d'inclusion du groupe",
+                        email=user.email,
+                    ),
+                    "warning",
+                )
         return redirect(url_for("admin.manage_excluded_users", group=group))
 
     if form.is_submitted():
@@ -597,7 +635,6 @@ def manage_excluded_users(group: Group):
         group=group,
         excluded_users_page=get_excluded_users_paginate(group, per_page=PER_PAGE),
         add_members=False,
-        excluded_users_mode=True,
         confirm_form=ConfirmForm(),
     )
 
@@ -618,3 +655,107 @@ def remove_excluded_users(group: Group, user: User):
             group.name,
         )
     return redirect(url_for("admin.manage_excluded_users", group=group))
+
+
+@bp.route("/admin/included-users/<group:group>", methods=["GET", "POST"])
+@admin_needed
+def manage_included_users(group: Group):
+    """Display and manage the group's inclusion list."""
+    form = UserInclusionForm()
+
+    if form.validate_on_submit():
+        user = User.get_user_by_email(form.search.data.lower())
+        if user is None:
+            flash(_("L'utilisateur recherché n'existe pas"), "error")
+        elif user in group.included_users:
+            flash(_("L'utilisateur est déjà dans la liste"), "error")
+        elif user in group.excluded_users:
+            flash(
+                _(
+                    "%(email)s est dans la liste d'exclusion du groupe, retirez-le de cette liste avant de l'inclure",
+                    email=user.email,
+                ),
+                "error",
+            )
+        else:
+            group.included_users.append(user)
+            is_new_member = user not in group.members
+            if is_new_member:
+                group.members.append(user)
+            db.session.commit()
+            current_app.logger.info(
+                "%s a été ajouté à la liste d'inclusion du groupe %s %s",
+                user.email,
+                group.id,
+                group.name,
+            )
+            if is_new_member:
+                current_app.logger.info(
+                    "%s became member of group %s %s",
+                    user.email,
+                    group.id,
+                    group.name,
+                )
+            flash(
+                _(
+                    "%(email)s a été ajouté à la liste d'inclusion",
+                    email=user.email,
+                ),
+                "success",
+            )
+        return redirect(url_for("admin.manage_included_users", group=group))
+
+    if form.is_submitted():
+        flash(_("Le formulaire contient des erreurs"), "error")
+
+    return render_template(
+        "admin/group_included_users.html",
+        form=form,
+        group=group,
+        included_users_page=get_included_users_paginate(group, per_page=PER_PAGE),
+        add_members=False,
+        confirm_form=ConfirmForm(),
+    )
+
+
+@bp.route("/admin/included-users/<group:group>/<user:user>", methods=["POST"])
+@admin_needed
+def remove_included_users(group: Group, user: User):
+    """Remove a user from the group's inclusion list, and from the group if no rule matches."""
+    if user not in group.included_users:
+        flash(_("L'utilisateur n'est pas dans la liste"), "error")
+        return redirect(url_for("admin.manage_included_users", group=group))
+
+    group.included_users.remove(user)
+    is_removed_from_group = (
+        user in group.members and not user.matches_group_affiliation_rules(group)
+    )
+    if is_removed_from_group:
+        group.members.remove(user)
+    db.session.commit()
+    current_app.logger.info(
+        "%s a été retiré de la liste d'inclusion du groupe %s %s",
+        user.email,
+        group.id,
+        group.name,
+    )
+    if is_removed_from_group:
+        current_app.logger.info(
+            "%s member removed from group %s %s",
+            user.email,
+            group.id,
+            group.name,
+        )
+        flash(
+            _(
+                "%(email)s a été retiré de la liste d'inclusion et du groupe",
+                email=user.email,
+            ),
+            "success",
+        )
+    else:
+        flash(
+            _("%(email)s a été retiré de la liste d'inclusion", email=user.email),
+            "success",
+        )
+    return redirect(url_for("admin.manage_included_users", group=group))

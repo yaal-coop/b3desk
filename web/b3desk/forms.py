@@ -509,3 +509,20 @@ class UserExclusionForm(B3DeskForm):
         validators=[validators.DataRequired()],
     )
     exclude = ButtonField("")
+
+
+class UserInclusionForm(B3DeskForm):
+    class Meta:
+        field_template = "_search_field.html"
+
+    search = EmailField(
+        label=_("Liste d'inclusion"),
+        render_kw={
+            "placeholder": "Saisir l'e-mail de l'utilisateur (ex: nom@exemple.fr)"
+        },
+        description=_(
+            "Les utilisateurs inclus sont immédiatement ajoutés au groupe et n'en seront pas retirés automatiquement",
+        ),
+        validators=[validators.DataRequired()],
+    )
+    include = ButtonField("")

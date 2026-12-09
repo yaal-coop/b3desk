@@ -162,5 +162,10 @@
                 {% trans %}Gérer l'exclusion d'utilisateurs{% endtrans %}
             </a>
         </li>
+        <li>
+            <a href="{{ url_for("admin.manage_included_users", group=group) }}" rel="noopener" class="fr-btn fr-btn--secondary fr-icon-settings-5-line" title="{% trans group_name=group.name %}Gérer l'inclusion d'utilisateurs de {{ group_name }}{% endtrans %}">
+                {% trans %}Gérer l'inclusion d'utilisateurs{% endtrans %}
+            </a>
+        </li>
     </ul>
 {% endblock %}

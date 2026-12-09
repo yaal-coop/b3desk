@@ -177,6 +177,9 @@ class User(db.Model):
     excluded_groups = db.relationship(
         "Group", secondary="excludelist", back_populates="excluded_users"
     )
+    included_groups = db.relationship(
+        "Group", secondary="includelist", back_populates="included_users"
+    )
 
     @property
     def fullname(self):
@@ -271,28 +274,26 @@ class User(db.Model):
             return False
         return current_app.config["ENABLE_AI_SUMMARY"]
 
+    def matches_group_affiliation_rules(self, group):
+        """Check if the user matches one of the group's academies or mail domains."""
+        return (
+            self.academic_code in group.academic_codes
+            or self.mail_domain in group.mail_domains
+        )
+
     def automatic_group_affiliation(self):
         groups = db.session.execute(db.select(Group)).scalars().all()
         added_groups = []
         removed_groups = []
         for group in groups:
-            if (
-                self not in group.excluded_users
-                and (
-                    self.academic_code in group.academic_codes
-                    or self.mail_domain in group.mail_domains
-                )
-                and self not in group.members
-            ):
+            should_be_member = self not in group.excluded_users and (
+                self in group.included_users
+                or self.matches_group_affiliation_rules(group)
+            )
+            if should_be_member and self not in group.members:
                 group.members.append(self)
                 added_groups.append((group.id, group.name))
-            if (
-                self in group.excluded_users
-                or (
-                    self.academic_code not in group.academic_codes
-                    and self.mail_domain not in group.mail_domains
-                )
-            ) and self in group.members:
+            elif not should_be_member and self in group.members:
                 group.members.remove(self)
                 removed_groups.append((group.id, group.name))
 

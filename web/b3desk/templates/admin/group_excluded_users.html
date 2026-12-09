@@ -48,6 +48,7 @@
         </p>
         {% set page_obj = excluded_users_page %}
         {% set page_endpoint = 'admin.manage_excluded_users' %}
+        {% set remove_user_endpoint = 'admin.remove_excluded_users' %}
         {% include 'admin/user_table.html' %}
         {% include 'admin/paging.html' %}
     {% endif %}

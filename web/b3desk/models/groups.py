@@ -28,6 +28,12 @@ excludelist_table = db.Table(
     db.Column("group_id", db.Integer, db.ForeignKey("group.id"), primary_key=True),
 )
 
+includelist_table = db.Table(
+    "includelist",
+    db.Column("user_id", db.Integer, db.ForeignKey("user.id"), primary_key=True),
+    db.Column("group_id", db.Integer, db.ForeignKey("group.id"), primary_key=True),
+)
+
 
 class Group(db.Model):
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -52,6 +58,9 @@ class Group(db.Model):
     excluded_users = db.relationship(
         "User", secondary=excludelist_table, back_populates="excluded_groups"
     )
+    included_users = db.relationship(
+        "User", secondary=includelist_table, back_populates="included_groups"
+    )
 
     @property
     def get_all_members(self):
@@ -72,5 +81,16 @@ class Group(db.Model):
             db.select(User)
             .join(excludelist_table, User.id == excludelist_table.c.user_id)
             .where(excludelist_table.c.group_id == self.id)
+            .order_by(User.family_name, User.given_name)
+        )
+
+    @property
+    def get_all_include_users(self):
+        from b3desk.models.users import User
+
+        return (
+            db.select(User)
+            .join(includelist_table, User.id == includelist_table.c.user_id)
+            .where(includelist_table.c.group_id == self.id)
             .order_by(User.family_name, User.given_name)
         )
