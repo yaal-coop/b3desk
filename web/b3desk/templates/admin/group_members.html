@@ -15,6 +15,7 @@
         {{ form.find(class_="fr-btn", title=_("Rechercher un utilisateur")) }}
     {% endcall %}
     <br>
+    <p class="fr-table__detail">{% trans %}Certains membres n'apparaissent peut-être pas : l'affiliation par académie ou domaine sera traitée à la prochaine connexion de chaque utilisateur.{% endtrans %}</p>
     {% set users = members_page.items %}
     {% if not users %}
         {% if data %}
