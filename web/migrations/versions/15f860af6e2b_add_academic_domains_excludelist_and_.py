@@ -45,6 +45,10 @@ def upgrade():
         ),
         sa.PrimaryKeyConstraint("user_id", "group_id"),
     )
+    op.execute(
+        "INSERT INTO includelist (user_id, group_id) "
+        "SELECT user_id, group_id FROM group_member"
+    )
     with op.batch_alter_table("group", schema=None) as batch_op:
         batch_op.add_column(
             sa.Column("academic_codes", sa.JSON(), nullable=False, server_default="[]")
