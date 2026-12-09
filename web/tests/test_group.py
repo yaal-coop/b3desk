@@ -772,10 +772,10 @@ def test_admin_excluding_a_member_removes_them_from_group(
     assert "berenice@domain.tld member removed from group 1 Group 1" in caplog.text
 
 
-def test_admin_is_warned_when_excluding_an_included_user(
+def test_admin_cannot_exclude_included_user(
     client_app, group, user, user_2, authenticated_user
 ):
-    """Test admin is warned when the excluded user is on the include list."""
+    """Test admin cannot exclude a user who is on the include list."""
     user.admin = True
     group.members.append(user_2)
     group.included_users.append(user_2)
@@ -784,12 +784,13 @@ def test_admin_is_warned_when_excluding_an_included_user(
     form = res.forms["addUser"]
     form["search"] = user_2.email
     res = form.submit(status=302)
-    assert group.excluded_users == [user_2]
-    assert group.included_users == [user_2]
     assert (
-        "warning",
-        "berenice@domain.tld est aussi dans la liste d'inclusion du groupe",
+        "error",
+        "berenice@domain.tld est dans la liste d'inclusion du groupe, retirez-le de cette liste avant de l'exclure",
     ) in res.flashes
+    assert group.excluded_users == []
+    assert group.included_users == [user_2]
+    assert group.members == [user_2]
 
 
 def test_add_excluded_user_in_group_with_form_error(

@@ -456,19 +456,21 @@ msgstr ""
 msgid "L'utilisateur est déjà dans la liste"
 msgstr ""
 
-#: web/b3desk/endpoints/admin.py:600
+#: web/b3desk/endpoints/admin.py:588
+#, python-format
+msgid ""
+"%(email)s est dans la liste d'inclusion du groupe, retirez-le de cette "
+"liste avant de l'exclure"
+msgstr ""
+
+#: web/b3desk/endpoints/admin.py:608
 #, python-format
 msgid "%(email)s a été ajouté à la liste d'exclusion et retiré du groupe"
 msgstr ""
 
-#: web/b3desk/endpoints/admin.py:614
-#, python-format
-msgid "%(email)s a été ajouté à la liste d'exclusion"
-msgstr ""
-
 #: web/b3desk/endpoints/admin.py:622
 #, python-format
-msgid "%(email)s est aussi dans la liste d'inclusion du groupe"
+msgid "%(email)s a été ajouté à la liste d'exclusion"
 msgstr ""
 
 #: web/b3desk/endpoints/admin.py:647 web/b3desk/endpoints/admin.py:726

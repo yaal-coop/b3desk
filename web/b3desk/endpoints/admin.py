@@ -582,6 +582,14 @@ def manage_excluded_users(group: Group):
             flash(_("L'utilisateur recherché n'existe pas"), "error")
         elif user in group.excluded_users:
             flash(_("L'utilisateur est déjà dans la liste"), "error")
+        elif user in group.included_users:
+            flash(
+                _(
+                    "%(email)s est dans la liste d'inclusion du groupe, retirez-le de cette liste avant de l'exclure",
+                    email=user.email,
+                ),
+                "error",
+            )
         else:
             group.excluded_users.append(user)
             is_member = user in group.members
@@ -615,14 +623,6 @@ def manage_excluded_users(group: Group):
                         email=user.email,
                     ),
                     "success",
-                )
-            if user in group.included_users:
-                flash(
-                    _(
-                        "%(email)s est aussi dans la liste d'inclusion du groupe",
-                        email=user.email,
-                    ),
-                    "warning",
                 )
         return redirect(url_for("admin.manage_excluded_users", group=group))
 
