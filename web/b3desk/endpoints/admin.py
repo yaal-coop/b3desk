@@ -410,8 +410,8 @@ def add_users_in_group(users, group):
         )
     flash(
         ngettext(
-            "%(num)s membre ajouté au groupe",
-            "%(num)s membres ajoutés au groupe",
+            "%(num)s membre ajouté au groupe et à la liste d'inclusion",
+            "%(num)s membres ajoutés au groupe et à la liste d'inclusion",
             len(added_users),
         ),
         "success",

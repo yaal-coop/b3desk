@@ -419,8 +419,8 @@ msgstr ""
 
 #: web/b3desk/endpoints/admin.py:413
 #, python-format
-msgid "%(num)s membre ajouté au groupe"
-msgid_plural "%(num)s membres ajoutés au groupe"
+msgid "%(num)s membre ajouté au groupe et à la liste d'inclusion"
+msgid_plural "%(num)s membres ajoutés au groupe et à la liste d'inclusion"
 msgstr[0] ""
 msgstr[1] ""
 
