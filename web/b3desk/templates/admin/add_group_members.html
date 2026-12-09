@@ -10,6 +10,7 @@
     {'href': url_for('admin.add_group_members', group=group), 'label': _('Ajouter des membres à') ~ ' ' ~ group.name},
     ]) }}
     <h5 class="fr-h2">{% trans group_name=group.name %}Ajouter des membres à <em>{{ group_name }}</em>{% endtrans %}</h5>
+    <p class="fr-table__detail">Ajouter un membre au groupe l'ajoute également la la liste d'inclusion.</p>
     {% if not group.members %}
         <p>{% trans %}Ce groupe n'a pas encore de membre.{% endtrans %}</p>
     {% else %}
