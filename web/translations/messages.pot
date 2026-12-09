@@ -1374,7 +1374,7 @@ msgid "Éditer %(group_name)s"
 msgstr ""
 
 #: web/b3desk/templates/admin/group_infos.html:18
-#: web/b3desk/templates/admin/group_infos.html:161
+#: web/b3desk/templates/admin/group_infos.html:166
 #: web/b3desk/templates/admin/group_members.html:12
 #, python-format
 msgid "Gérer les membres de %(group_name)s"
@@ -1452,17 +1452,17 @@ msgstr ""
 msgid "Gérer les affiliations automatiques"
 msgstr ""
 
-#: web/b3desk/templates/admin/group_infos.html:162
-msgid "Gérer l'exclusion d'utilisateurs"
-msgstr ""
-
-#: web/b3desk/templates/admin/group_infos.html:166
+#: web/b3desk/templates/admin/group_infos.html:161
 #, python-format
 msgid "Gérer l'inclusion d'utilisateurs de %(group_name)s"
 msgstr ""
 
-#: web/b3desk/templates/admin/group_infos.html:167
+#: web/b3desk/templates/admin/group_infos.html:162
 msgid "Gérer l'inclusion d'utilisateurs"
+msgstr ""
+
+#: web/b3desk/templates/admin/group_infos.html:167
+msgid "Gérer l'exclusion d'utilisateurs"
 msgstr ""
 
 #: web/b3desk/templates/admin/group_members.html:10
