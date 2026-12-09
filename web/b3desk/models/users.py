@@ -281,15 +281,18 @@ class User(db.Model):
             or self.mail_domain in group.mail_domains
         )
 
+    def should_be_member_of(self, group):
+        """Check if the user must be a member of the group according to its lists and rules."""
+        return self not in group.excluded_users and (
+            self in group.included_users or self.matches_group_affiliation_rules(group)
+        )
+
     def automatic_group_affiliation(self):
         groups = db.session.execute(db.select(Group)).scalars().all()
         added_groups = []
         removed_groups = []
         for group in groups:
-            should_be_member = self not in group.excluded_users and (
-                self in group.included_users
-                or self.matches_group_affiliation_rules(group)
-            )
+            should_be_member = self.should_be_member_of(group)
             if should_be_member and self not in group.members:
                 group.members.append(self)
                 added_groups.append((group.id, group.name))

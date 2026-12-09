@@ -989,6 +989,53 @@ def test_admin_cannot_remove_not_included_user_from_included_users_list(
     assert ("error", "L'utilisateur n'est pas dans la liste") in res.flashes
 
 
+def test_members_page_flags_member_pending_removal(
+    client_app, group, user, user_2, authenticated_user
+):
+    """Test a member neither included nor matching a rule is flagged as pending removal."""
+    user.admin = True
+    group.members.append(user_2)
+    db.session.commit()
+    res = client_app.get("/admin/manage-group-members/1", status=200)
+    assert "Retrait en attente" in res.text
+
+
+def test_members_page_flags_pending_removal_when_affiliation_rules_change(
+    client_app, group, user, user_2, authenticated_user
+):
+    """Test a member affiliated by a rule is flagged as pending removal once the rule is removed."""
+    user.admin = True
+    group.mail_domains.append("domain.tld")
+    db.session.commit()
+    user_2.automatic_group_affiliation()
+    assert group.members == [user_2]
+    res = client_app.get("/admin/manage-group-members/1", status=200)
+    assert "Retrait en attente" not in res.text
+
+    res = client_app.get("/admin/affiliation/1", status=200)
+    form_with_action(res, "/admin/remove-mail-domain/1").submit(status=302)
+    assert group.mail_domains == []
+    assert group.members == [user_2]
+    res = client_app.get("/admin/manage-group-members/1", status=200)
+    assert "Retrait en attente" in res.text
+
+
+@pytest.mark.parametrize("rule", ["included", "mail_domain"])
+def test_members_page_does_not_flag_member_kept_in_group(
+    client_app, group, user, user_2, authenticated_user, rule
+):
+    """Test an included member or a member matching a rule is not flagged."""
+    user.admin = True
+    group.members.append(user_2)
+    if rule == "included":
+        group.included_users.append(user_2)
+    else:
+        group.mail_domains.append("domain.tld")
+    db.session.commit()
+    res = client_app.get("/admin/manage-group-members/1", status=200)
+    assert "Retrait en attente" not in res.text
+
+
 @pytest.mark.parametrize(
     "url",
     [

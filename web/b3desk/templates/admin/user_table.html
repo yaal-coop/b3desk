@@ -48,6 +48,9 @@
                                         </td>
                                         <td class="fr-col fr-cell--center fr-cell--multiline">
                                             {{ user.email }}
+                                            {% if group and not add_members and not remove_user_endpoint|default(none) and not user.should_be_member_of(group) %}
+                                                <p class="fr-badge fr-badge--warning fr-badge--sm" title="{% trans %}Ce membre sera retiré du groupe à sa prochaine connexion{% endtrans %}">{% trans %}Retrait en attente{% endtrans %}</p>
+                                            {% endif %}
                                         </td>
                                         <td class="fr-col fr-cell--center">
                                             <a href="{{ url_for("admin.user_infos", user=user) }}" rel="noopener" class="fr-btn fr-btn--secondary fr-icon-eye-line" title="{% trans username=user.fullname %}{{ username }} infos{% endtrans %}"></a>

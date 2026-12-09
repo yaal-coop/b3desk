@@ -1701,16 +1701,24 @@ msgstr ""
 msgid "Sélectionner %(fullname)s"
 msgstr ""
 
-#: web/b3desk/templates/admin/user_table.html:53
+#: web/b3desk/templates/admin/user_table.html:52
+msgid "Ce membre sera retiré du groupe à sa prochaine connexion"
+msgstr ""
+
+#: web/b3desk/templates/admin/user_table.html:52
+msgid "Retrait en attente"
+msgstr ""
+
+#: web/b3desk/templates/admin/user_table.html:56
 #, python-format
 msgid "%(username)s infos"
 msgstr ""
 
-#: web/b3desk/templates/admin/user_table.html:58
+#: web/b3desk/templates/admin/user_table.html:61
 msgid "Supprimer le membre"
 msgstr ""
 
-#: web/b3desk/templates/admin/user_table.html:65
+#: web/b3desk/templates/admin/user_table.html:68
 msgid "Retirer l'utilisateur"
 msgstr ""
 
