@@ -167,19 +167,43 @@ Dans Canaille :
 Créez les comptes administrateurs sans mot de passe, pour ne pas en laisser dans l’historique du shell.
 Aucun mail n’est envoyé à la création : à sa première connexion, l’administrateur saisit son identifiant et Canaille lui propose de recevoir par mail un lien pour définir son mot de passe.
 Canaille doit pour cela être configuré avec un serveur SMTP ; sans SMTP, un compte sans mot de passe ne peut pas se connecter.
-Le SMTP se configure dans la section ``[CANAILLE.SMTP]`` du fichier de configuration de Canaille, ou par variables d’environnement :
+Le SMTP se configure dans ``canaille.toml``, le fichier de configuration de Canaille :
 
-.. code-block:: bash
+.. code-block:: toml
 
-   CANAILLE__SMTP__HOST=smtp.example.com
-   CANAILLE__SMTP__PORT=587
-   CANAILLE__SMTP__TLS=true
-   CANAILLE__SMTP__LOGIN=<login>
-   CANAILLE__SMTP__PASSWORD=<mot_de_passe>
-   CANAILLE__SMTP__FROM_ADDR=admin@example.com
+   [CANAILLE.SMTP]
+   HOST = "smtp.example.com"
+   PORT = 587
+   TLS = true
+   LOGIN = "<login>"
+   PASSWORD = "<mot_de_passe>"
+   FROM_ADDR = "admin@example.com"
+
+Renseignez aussi le paramètre ``ACTIVE_JWKS`` de la section ``[CANAILLE_OIDC]`` avec au moins une clé RSA, à garder secrète et à générer avec ``canaille jwk create rsa`` : sans lui, les clés de signature changent à chaque redémarrage de Canaille (voir la `gestion des clés <https://canaille.readthedocs.io/en/latest/howtos/sso.html#server-key-management>`_).
 
 Consultez la `documentation de Canaille <https://canaille.readthedocs.io>`_ pour la création des clients, groupes et comptes.
 La :doc:`documentation de contribution <../developers/contributing>`, section « Se connecter en administrateur avec Canaille », donne un exemple complet de ces commandes sur l’instance Canaille locale de développement.
+
+Activer la double authentification
+----------------------------------
+
+Par défaut, Canaille ne demande qu’un mot de passe.
+Pour demander aussi un code à usage unique généré par une application d’authentification, ajoutez le facteur ``otp`` dans ``canaille.toml`` :
+
+.. code-block:: toml
+
+   [CANAILLE]
+   AUTHENTICATION_FACTORS = ["password", "otp"]
+
+Les autres facteurs disponibles sont décrits dans la `configuration de Canaille <https://canaille.readthedocs.io/en/latest/references/configuration.html>`_.
+
+Partager le serveur entre plusieurs instances de B3Desk
+-------------------------------------------------------
+
+Créez un client OpenID Connect par instance, avec ses propres URLs de redirection et son propre secret.
+
+B3Desk ne vérifie que le nom du groupe : si toutes les instances utilisent le groupe ``admin``, un administrateur de l’une est administrateur de toutes.
+Pour séparer les droits, créez un groupe par instance, par exemple ``admin-instance1``, et renseignez-le dans le paramètre ``OIDC_ADMIN_GROUP`` de l’instance concernée.
 
 Configurer B3Desk
 -----------------
