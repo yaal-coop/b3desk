@@ -551,6 +551,28 @@ def test_non_admin_cannot_log_in_the_backoffice(
         assert "admin_userinfo" not in session
 
 
+def test_admin_login_without_groups_claim_is_refused(
+    client_app, configuration, iam_server, iam_client, mocker
+):
+    """Users are refused when the identity provider does not send the groups claim."""
+    mocker.patch(
+        "b3desk.endpoints.public.fetch_userinfo",
+        return_value={"email": "alice@domain.tld", "name": "Alice"},
+    )
+
+    response = client_app.get(
+        admin_callback_location(client_app, iam_server), status=302
+    )
+
+    assert response.location == "/"
+    assert (
+        "error",
+        "Vous n'avez pas les droits administrateur.",
+    ) in response.flashes
+    with client_app.session_transaction() as session:
+        assert "admin_userinfo" not in session
+
+
 def test_admin_callback_oauth_error_redirects_home(
     client_app, configuration, iam_server, iam_client
 ):
