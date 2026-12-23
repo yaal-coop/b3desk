@@ -106,6 +106,13 @@ Le backoffice nécessite un serveur d’identité OpenID Connect dédié aux adm
 Comme le serveur d’identité des utilisateurs et la base de données, il n’est pas fourni par les fichiers `docker-compose` de production : il est à déployer séparément.
 Le service `canaille` de `docker-compose.override.yml` est réservé au développement et ne doit pas être utilisé en production.
 
+Ce serveur doit gérer les groupes et les transmettre à B3Desk dans le claim `groups`.
+Il est fortement recommandé d’y activer la double authentification : B3Desk ne vérifie pas lui-même qu’elle a eu lieu.
+
+Un même serveur d’identité peut être partagé par plusieurs instances de B3Desk.
+Il doit être accessible en HTTPS depuis le navigateur des administrateurs et depuis le serveur de chaque instance.
+S’il est indisponible, aucun administrateur ne peut se connecter, sur aucune des instances.
+
 La configuration du serveur d’identité et de B3Desk est décrite dans le chapitre sur la {ref}`Gestion des administrateurs<maintainers/settings:Gestion des administrateurs>`.
 
 ## Lancement des conteneurs
